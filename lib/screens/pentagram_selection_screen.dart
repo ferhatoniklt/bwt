@@ -8,7 +8,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../models/tarot_card.dart';
 import '../services/tarot_service.dart';
 import '../screens/pentagram_result_screen.dart';
-import '../ad_helper.dart';
+import 'ads/ad_helper.dart';
 
 class PentagramSelectionScreen extends StatefulWidget {
   static const routeName = '/pentagram_select';
@@ -35,6 +35,8 @@ class _PentagramSelectionScreenState extends State<PentagramSelectionScreen>
     super.initState();
     _loadRewardedAd();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+        AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
+
       _startDealingCards();
     });
   }

@@ -1,1 +1,33 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"tarot-oni","appId":"1:349741510462:android:9951b7401dc5d5b3e3066f","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"tarot-oni","configurations":{"android":"1:349741510462:android:9951b7401dc5d5b3e3066f","ios":"1:349741510462:ios:49b113c5dc7007d4e3066f","macos":"1:349741510462:ios:49b113c5dc7007d4e3066f","web":"1:349741510462:web:339b449e7d511dcfe3066f","windows":"1:349741510462:web:700607f2a9a3e0f2e3066f"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "tarot-oni",
+          "appId": "1:349741510462:android:9951b7401dc5d5b3e3066f",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "tarot-oni",
+          "configurations": {
+            "android": "1:349741510462:android:9951b7401dc5d5b3e3066f",
+            "ios": "1:349741510462:ios:49b113c5dc7007d4e3066f",
+            "macos": "1:349741510462:ios:49b113c5dc7007d4e3066f",
+            "web": "1:349741510462:web:339b449e7d511dcfe3066f",
+            "windows": "1:349741510462:web:700607f2a9a3e0f2e3066f"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

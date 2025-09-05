@@ -1,3 +1,4 @@
+import 'package:bw_tarot/screens/ads/ad_helper.dart';
 import 'package:bw_tarot/login_screen.dart';
 import 'package:bw_tarot/register_screen.dart' as reg;
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ import 'screens/pentagram_result_screen.dart';
 import 'services/tarot_service.dart';
 import 'screens/auth_screen.dart'; // Ensure this file exports AuthScreen with a static routeName
 import 'screens/info_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 // Ensure AuthScreen is imported from the correct path and that it defines 'routeName' as a static member.
 import 'screens/home_screen.dart';
@@ -21,7 +24,8 @@ void main() async {
   MobileAds.instance.initialize();
 
   await Firebase.initializeApp(); // Firebase'i burada başlat!
-
+  await MobileAds.instance.initialize(); // << önemli
+  AdHelper.warmup();
   final tarotService = TarotService();
   await tarotService.init();
 

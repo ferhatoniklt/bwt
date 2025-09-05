@@ -96,10 +96,10 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Spacer(),
 
                   const Text(
-                    "ONILAB TAROT",
+                    "CYBER TAROT",
                     style: TextStyle(
                       fontFamily: 'Orbitron',
-                      color: Colors.cyanAccent,
+                      color: Color.fromARGB(255, 255, 255, 255),
                       fontSize: 28,
                       letterSpacing: 2,
                       shadows: [
@@ -140,7 +140,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
                   /// 🔵 Alt kısım: yazar ve logo
                   const Text(
-                    'Created by OniLab',
+                    'Created by NEO KLOTHO',
                     style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                   const SizedBox(height: 6),

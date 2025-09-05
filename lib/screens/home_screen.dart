@@ -1,10 +1,12 @@
 import 'dart:math';
-import 'package:bw_tarot/ad_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lottie/lottie.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+// 🔧 DOĞRU IMPORT (dosyan bu klasörde: lib/screens/ads/ad_helper.dart)
+import 'ads/ad_helper.dart';
 
 import 'card_result_screen.dart';
 import 'selection_screen.dart';
@@ -28,8 +30,10 @@ class _HomeScreenState extends State<HomeScreen>
   BannerAd? _bannerAd;
   bool _isBannerAdLoaded = false;
 
+  // Rewarded yönetimi
   RewardedAd? _rewardedAd;
   bool _isRewardedAdReady = false;
+  bool _showingAd = false; // çifte tıklamayı engelle
 
   final List<String> _fixedComments = [
     "Bugün cesaretle ilerle, yeni fırsatlar seni bekliyor.",
@@ -44,23 +48,18 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
 
-    // Animasyon
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 6),
-    )..repeat();
+    _animationController =
+        AnimationController(vsync: this, duration: const Duration(seconds: 6))
+          ..repeat();
 
-    // Rastgele yorum seç
     _randomComment = (_fixedComments..shuffle()).first;
 
-    // Banner reklam yükle
+    // Banner preload
     _bannerAd = AdHelper.loadBannerAd((ad) {
-      setState(() {
-        _isBannerAdLoaded = true;
-      });
+      setState(() => _isBannerAdLoaded = true);
     });
 
-    // Ödüllü reklam yükle
+    // Rewarded preload
     _loadRewardedAd();
   }
 
@@ -69,56 +68,51 @@ class _HomeScreenState extends State<HomeScreen>
       (ad) {
         _rewardedAd = ad;
         _isRewardedAdReady = true;
-        setState(() {}); // State güncellenmeli
-
-        _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
-          onAdDismissedFullScreenContent: (ad) {
-            ad.dispose();
-            _rewardedAd = null;
-            _isRewardedAdReady = false;
-            _loadRewardedAd(); // Reklam kapandıktan sonra yenisini yükle
-          },
-          onAdFailedToShowFullScreenContent: (ad, error) {
-            ad.dispose();
-            _rewardedAd = null;
-            _isRewardedAdReady = false;
-            _loadRewardedAd(); // Başarısızsa yeniden yükle
-          },
-        );
+        if (mounted) setState(() {});
       },
       onAdFailed: () {
-        setState(() {
-          _isRewardedAdReady = false;
-          _rewardedAd = null;
-        });
-        // İstersen burada hata mesajı gösterebilirsin veya yeniden deneme yapabilirsin
+        _rewardedAd = null;
+        _isRewardedAdReady = false;
+        if (mounted) setState(() {});
       },
     );
   }
 
   Future<void> _showRewardedAd() async {
-    if (!_isRewardedAdReady || _rewardedAd == null) {
+    if (_showingAd) return;
+    _showingAd = true;
+
+    if (!_isRewardedAdReady || !AdHelper.isRewardedReady) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text("Reklam henüz yüklenmedi, lütfen bekleyin.")),
+          content: Text('Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin.'),
+        ),
       );
-      _loadRewardedAd(); // Reklam hazır değilse yüklemeyi tetikle
+      _loadRewardedAd(); // garanti olsun
+      _showingAd = false;
       return;
     }
 
-    _rewardedAd!.show(onUserEarnedReward: (ad, reward) {
-      setState(() {
-        lifeCount++;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Reklam izlendi, 1 can hakkı kazandınız!')),
-      );
-    });
+    final shown = await AdHelper.showRewarded(
+      onEarned: (r) {
+        setState(() => lifeCount++);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Reklam izlendi, 1 can hakkı kazandınız!')),
+        );
+      },
+    );
 
-    // Gösterildikten sonra reklam nesnesini iptal et, yeni reklam yükle
-    _rewardedAd = null;
-    _isRewardedAdReady = false;
+    if (!shown) {
+      _loadRewardedAd();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reklam şu an hazır değil. Birazdan tekrar deneyin.')),
+      );
+    } else {
+      _rewardedAd = null;
+      _isRewardedAdReady = false;
+    }
+
+    _showingAd = false;
   }
 
   @override
@@ -131,9 +125,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   void _decreaseLife() {
     if (lifeCount > 0) {
-      setState(() {
-        lifeCount--;
-      });
+      setState(() => lifeCount--);
     }
   }
 
@@ -207,8 +199,7 @@ class _HomeScreenState extends State<HomeScreen>
           backgroundColor: Colors.white,
           foregroundColor: Colors.black,
           minimumSize: const Size.fromHeight(60),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           elevation: 15,
         ),
         child: Text(
@@ -229,8 +220,7 @@ class _HomeScreenState extends State<HomeScreen>
             decoration: const BoxDecoration(color: Colors.black87),
             child: Column(
               children: [
-                const Icon(Icons.account_circle,
-                    size: 70, color: Colors.white70),
+                const Icon(Icons.account_circle, size: 70, color: Colors.white70),
                 const SizedBox(height: 8),
                 Text(
                   displayName,
@@ -251,31 +241,23 @@ class _HomeScreenState extends State<HomeScreen>
             _tryAction('/pentagram_select');
           }),
           _buildDrawerItem(
-              Icons.video_call, 'Reklam İzle & Can Kazan', _showRewardedAd,
-              iconColor: Colors.greenAccent),
+            Icons.video_call, 'Reklam İzle & Can Kazan', _showRewardedAd,
+            iconColor: Colors.greenAccent,
+          ),
           _buildDrawerItem(Icons.logout, 'Çıkış Yap', _signOut,
               iconColor: Colors.redAccent),
           const Divider(color: Colors.white12),
           _buildDrawerItem(Icons.web, "BLACKWALL ", _launchWebsite,
               iconColor: Colors.blue),
           const SizedBox(height: 20),
-          const Center(
-            child:
-                Text("© 2025 ONILAB", style: TextStyle(color: Colors.white54)),
-          ),
-          const Center(
-            child:
-                Text("Author: OniLab", style: TextStyle(color: Colors.white54)),
-          ),
+          const Center(child: Text("© 2025 NEOKLOTHO", style: TextStyle(color: Colors.white54))),
+          const Center(child: Text("Author: NEOKLOTHO", style: TextStyle(color: Colors.white54))),
           const SizedBox(height: 8),
           Center(
             child: SizedBox(
               width: 120,
               height: 120,
-              child: Image.asset(
-                'assets/images/back22.png',
-                fit: BoxFit.contain,
-              ),
+              child: Image.asset('assets/images/back22.png', fit: BoxFit.contain),
             ),
           ),
         ],
@@ -343,11 +325,7 @@ class _HomeScreenState extends State<HomeScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
-              fit: BoxFit.cover,
-              repeat: true,
-            ),
+            child: Lottie.asset('assets/animations/4.json', fit: BoxFit.cover, repeat: true),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -360,22 +338,16 @@ class _HomeScreenState extends State<HomeScreen>
                       animation: _animationController,
                       builder: (context, child) {
                         final baseAngle = _animationController.value * 2 * pi;
-
                         return SizedBox(
-                          width: 200,
-                          height: 200,
+                          width: 200, height: 200,
                           child: Stack(
                             alignment: Alignment.center,
                             children: List.generate(10, (i) {
-                              final progress =
-                                  (_animationController.value + i * 0.1) % 1.0;
-                              final distance =
-                                  Curves.easeOut.transform(progress) * 100;
+                              final progress = (_animationController.value + i * 0.1) % 1.0;
+                              final distance = Curves.easeOut.transform(progress) * 100;
                               final angle = baseAngle + (6 * pi / 10) * i;
-
                               final offsetX = distance * cos(angle);
                               final offsetY = distance * sin(angle);
-
                               return Positioned(
                                 left: 100 + offsetX - 25,
                                 top: 100 + offsetY - 40,
@@ -384,21 +356,17 @@ class _HomeScreenState extends State<HomeScreen>
                                   child: Transform.rotate(
                                     angle: angle + pi / 2,
                                     child: Container(
-                                      width: 50,
-                                      height: 80,
+                                      width: 50, height: 80,
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(8),
                                         image: const DecorationImage(
-                                          image: AssetImage(
-                                              'assets/images/back2.png'),
+                                          image: AssetImage('assets/images/back2.png'),
                                           fit: BoxFit.cover,
                                         ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.cyanAccent
-                                                .withOpacity(0.5),
-                                            blurRadius: 4,
-                                            spreadRadius: 1,
+                                            color: Colors.cyanAccent.withOpacity(0.5),
+                                            blurRadius: 4, spreadRadius: 1,
                                           )
                                         ],
                                       ),
@@ -416,7 +384,7 @@ class _HomeScreenState extends State<HomeScreen>
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
-                      _randomComment ?? "Yorum yukleniyor...",
+                      _randomComment ?? "Yorum yükleniyor...",
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
@@ -425,26 +393,26 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
                   ),
-                  _buildCyberButton("Gunun Karti", () {
+                  _buildCyberButton("Günün Kartı", () {
                     _tryAction(CardResultScreen.routeName);
                   }),
                   const SizedBox(height: 10),
-                  _buildCyberButton("3 Kartli Acilim", () {
+                  _buildCyberButton("3 Kartlı Açılım", () {
                     _tryAction(SelectionScreen.routeName);
                   }),
                   const SizedBox(height: 10),
-                  _buildCyberButton("Pentagram Acilimi", () {
+                  _buildCyberButton("Pentagram Açılımı", () {
                     _tryAction('/pentagram_select');
                   }),
                   const SizedBox(height: 10),
                   Text(
-                    'Can haklarini reklam izleyerek yenileyebilirsin.',
+                    'Can haklarını reklam izleyerek yenileyebilirsin.',
                     style: TextStyle(color: Colors.white.withOpacity(0.7)),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    '© 2025 ONILAB',
+                    '© 2025 NEO KLOTHO',
                     style: TextStyle(
                       color: Colors.white.withOpacity(0.5),
                       fontSize: 12,
@@ -454,12 +422,8 @@ class _HomeScreenState extends State<HomeScreen>
                   ),
                   const SizedBox(height: 6),
                   SizedBox(
-                    width: 60,
-                    height: 60,
-                    child: Image.asset(
-                      'assets/images/back22.png',
-                      fit: BoxFit.contain,
-                    ),
+                    width: 60, height: 60,
+                    child: Image.asset('assets/images/back22.png', fit: BoxFit.contain),
                   ),
                   const SizedBox(height: 20),
                 ],

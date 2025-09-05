@@ -2,12 +2,11 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../models/tarot_card.dart';
 import '../services/tarot_service.dart';
 import 'spread_result_screen.dart';
-import '../ad_helper.dart';
+import 'ads/ad_helper.dart';                 // ← DOĞRU IMPORT
 import '../widgets/banner_ad_widget.dart';
 
 class SelectionScreen extends StatefulWidget {
@@ -26,85 +25,70 @@ class _SelectionScreenState extends State<SelectionScreen>
   int _dealIndex = 0;
   double _rotationOffset = 0;
 
-  RewardedAd? _rewardedAd;
-  bool _isRewardedAdReady = false;
-
   @override
   void initState() {
     super.initState();
-    _loadRewardedAd();
+
+    // Bu ekrana gelince reklam preload olsun (hazır değilse arkaplanda dener)
+    AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startDealingCards();
     });
   }
-void _startDealingCards() async {
-  final tarot = context.read<TarotService>();
-  tarot.shuffleDeck();
-  if (!mounted) return;
-  setState(() {
-    _selectedIndices.clear();
-    _visibleCardIndices.clear();
-    _dealIndex = 0;
-    _rotationOffset = 0;
-    _isDealing = true;
-  });
 
-  while (_dealIndex < tarot.deck.length) {
-    await Future.delayed(const Duration(milliseconds: 10));
-    if (!mounted) return; // Eklendi: Widget dispose edildiyse çık
+  Future<void> _startDealingCards() async {
+    final tarot = context.read<TarotService>();
+    tarot.shuffleDeck();
+    if (!mounted) return;
     setState(() {
-      _visibleCardIndices.add(_dealIndex);
-      _dealIndex++;
+      _selectedIndices.clear();
+      _visibleCardIndices.clear();
+      _dealIndex = 0;
+      _rotationOffset = 0;
+      _isDealing = true;
     });
+
+    while (_dealIndex < tarot.deck.length) {
+      await Future.delayed(const Duration(milliseconds: 10));
+      if (!mounted) return;
+      setState(() {
+        _visibleCardIndices.add(_dealIndex);
+        _dealIndex++;
+      });
+    }
+
+    if (!mounted) return;
+    setState(() => _isDealing = false);
   }
 
-  if (!mounted) return;
-  setState(() {
-    _isDealing = false;
-  });
-}
-
-  void _loadRewardedAd() {
-    RewardedAd.load(
-      adUnitId: AdHelper.rewardedAdUnitId,
-      request: const AdRequest(),
-      rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) {
-          _rewardedAd = ad;
-          _isRewardedAdReady = true;
-          setState(() {});
-        },
-        onAdFailedToLoad: (error) {
-          _rewardedAd = null;
-          _isRewardedAdReady = false;
-          setState(() {});
-        },
-      ),
-    );
-  }
-
-  void _showRewardedAdAndNavigate() {
-    if (!_isRewardedAdReady || _rewardedAd == null) {
-      _goToSpreadResult();
+  // Reklamı izledikten sonra SONUÇ sayfasına gideceğiz (ödül şart)
+  Future<void> _showRewardedAdAndNavigate() async {
+    if (!AdHelper.isRewardedReady) {
+      // Hazır değilse kullanıcıya bildir ve yüklemeyi tetikle
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin.'),
+        ),
+      );
+      AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
       return;
     }
 
-    _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) {
-        ad.dispose();
-        _loadRewardedAd();
-        _goToSpreadResult();
-      },
-      onAdFailedToShowFullScreenContent: (ad, error) {
-        ad.dispose();
-        _loadRewardedAd();
+    final shown = await AdHelper.showRewarded(
+      onEarned: (reward) {
+        // ÖDÜL alındı → sonuç ekranına geç
         _goToSpreadResult();
       },
     );
 
-    _rewardedAd!.show(onUserEarnedReward: (ad, reward) {});
-    _rewardedAd = null;
-    _isRewardedAdReady = false;
+    if (!shown) {
+      // Nadir bir yarış koşulu: yeniden preload et
+      AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reklam şu an gösterilemedi, birazdan tekrar deneyin.')),
+      );
+    }
   }
 
   void _goToSpreadResult() {
@@ -115,7 +99,6 @@ void _startDealingCards() async {
 
   @override
   void dispose() {
-    _rewardedAd?.dispose();
     super.dispose();
   }
 
@@ -160,15 +143,13 @@ void _startDealingCards() async {
                   child: _selectedIndices.isEmpty
                       ? const Center(
                           child: Text('Kart seçmek için dokunun...',
-                              style:
-                                  TextStyle(color: Colors.white38, fontSize: 16)),
+                              style: TextStyle(color: Colors.white38, fontSize: 16)),
                         )
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: _selectedIndices.map((index) {
                             return Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 6.0),
+                              padding: const EdgeInsets.symmetric(horizontal: 6.0),
                               child: CardWidget(
                                 card: deck[index],
                                 isSelected: true,
@@ -183,9 +164,7 @@ void _startDealingCards() async {
                 Expanded(
                   child: GestureDetector(
                     onHorizontalDragUpdate: (details) {
-                      setState(() {
-                        _rotationOffset += details.delta.dx * 0.005;
-                      });
+                      setState(() => _rotationOffset += details.delta.dx * 0.005);
                     },
                     child: Center(
                       child: Stack(
@@ -237,11 +216,11 @@ void _startDealingCards() async {
               ],
             ),
           ),
-          Positioned(
+          const Positioned(
             top: 0,
             left: 0,
             right: 0,
-            child: const SafeArea(
+            child: SafeArea(
               child: Padding(
                 padding: EdgeInsets.only(top: 8),
                 child: BannerAdWidget(),
