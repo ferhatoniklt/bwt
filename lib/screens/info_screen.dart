@@ -31,7 +31,10 @@ class _InfoScreenState extends State<InfoScreen> {
   Future<void> _checkUserProfile() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
       if (doc.exists) {
         if (mounted) {
           Navigator.pushReplacementNamed(context, HomeScreen.routeName);
@@ -72,7 +75,10 @@ class _InfoScreenState extends State<InfoScreen> {
         };
 
         try {
-          await FirebaseFirestore.instance.collection('users').doc(user.uid).set(userData, SetOptions(merge: true));
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .set(userData, SetOptions(merge: true));
 
           if (user.displayName != displayName) {
             await user.updateDisplayName(displayName);
@@ -109,10 +115,9 @@ class _InfoScreenState extends State<InfoScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
               fit: BoxFit.cover,
-              repeat: true,
             ),
           ),
           SafeArea(
@@ -138,8 +143,10 @@ class _InfoScreenState extends State<InfoScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Yaş',
                           labelStyle: TextStyle(color: Colors.cyanAccent),
-                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyanAccent)),
-                          prefixIcon: Icon(Icons.cake, color: Colors.cyanAccent),
+                          enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.cyanAccent)),
+                          prefixIcon:
+                              Icon(Icons.cake, color: Colors.cyanAccent),
                         ),
                         keyboardType: TextInputType.number,
                         onSaved: (v) => age = int.tryParse(v ?? ''),
@@ -151,8 +158,10 @@ class _InfoScreenState extends State<InfoScreen> {
                         decoration: const InputDecoration(
                           labelText: 'İsim',
                           labelStyle: TextStyle(color: Colors.cyanAccent),
-                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyanAccent)),
-                          prefixIcon: Icon(Icons.person, color: Colors.cyanAccent),
+                          enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.cyanAccent)),
+                          prefixIcon:
+                              Icon(Icons.person, color: Colors.cyanAccent),
                         ),
                         onSaved: (v) => firstName = v,
                         validator: (v) => v!.isEmpty ? 'Zorunlu alan' : null,
@@ -163,8 +172,10 @@ class _InfoScreenState extends State<InfoScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Soyisim',
                           labelStyle: TextStyle(color: Colors.cyanAccent),
-                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyanAccent)),
-                          prefixIcon: Icon(Icons.badge, color: Colors.cyanAccent),
+                          enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.cyanAccent)),
+                          prefixIcon:
+                              Icon(Icons.badge, color: Colors.cyanAccent),
                         ),
                         onSaved: (v) => lastName = v,
                         validator: (v) => v!.isEmpty ? 'Zorunlu alan' : null,
@@ -174,13 +185,15 @@ class _InfoScreenState extends State<InfoScreen> {
                         decoration: const InputDecoration(
                           labelText: 'İlişki Durumu',
                           labelStyle: TextStyle(color: Colors.cyanAccent),
-                          prefixIcon: Icon(Icons.favorite, color: Colors.cyanAccent),
+                          prefixIcon:
+                              Icon(Icons.favorite, color: Colors.cyanAccent),
                         ),
                         dropdownColor: Colors.black87,
                         value: relationship,
                         style: const TextStyle(color: Colors.white),
                         items: ['Bekar', 'İlişkide', 'Evli']
-                            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                            .map((e) =>
+                                DropdownMenuItem(value: e, child: Text(e)))
                             .toList(),
                         onChanged: (v) {
                           if (v != null) {
@@ -196,21 +209,26 @@ class _InfoScreenState extends State<InfoScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Niyet',
                           labelStyle: TextStyle(color: Colors.cyanAccent),
-                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyanAccent)),
-                          prefixIcon: Icon(Icons.auto_fix_high, color: Colors.cyanAccent),
+                          enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.cyanAccent)),
+                          prefixIcon: Icon(Icons.auto_fix_high,
+                              color: Colors.cyanAccent),
                         ),
                         onSaved: (v) => intent = v ?? '',
                       ),
                       const SizedBox(height: 30),
                       ElevatedButton.icon(
                         onPressed: _submit,
-                        icon: const Icon(Icons.arrow_forward, color: Colors.black),
+                        icon: const Icon(Icons.arrow_forward,
+                            color: Colors.black),
                         label: const Text('Devam Et'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.cyanAccent,
                           foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 14),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
                       const SizedBox(height: 40),

@@ -39,10 +39,9 @@ class _LoginScreenState extends State<LoginScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
               fit: BoxFit.cover,
-              repeat: true,
             ),
           ),
           SafeArea(
@@ -66,7 +65,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: const InputDecoration(
                       labelText: 'E-posta',
                       labelStyle: TextStyle(color: Colors.white70),
-                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white38)),
+                      enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.white38)),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -77,7 +77,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Şifre',
                       labelStyle: TextStyle(color: Colors.white70),
-                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white38)),
+                      enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.white38)),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -86,14 +87,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.cyanAccent,
                       foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     child: const Text('Giriş Yap'),
                   ),
                   if (errorMessage != null) ...[
                     const SizedBox(height: 12),
-                    Text(errorMessage!, style: const TextStyle(color: Colors.redAccent)),
+                    Text(errorMessage!,
+                        style: const TextStyle(color: Colors.redAccent)),
                   ],
                   const Spacer(),
                   const Text(

@@ -55,10 +55,9 @@ class _AuthScreenState extends State<AuthScreen> {
         children: [
           /// 🔵 Arka Plan JSON Animasyonu
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
               fit: BoxFit.cover,
-              repeat: true,
             ),
           ),
 
@@ -76,7 +75,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       value: selectedLanguage,
                       style: const TextStyle(color: Colors.cyanAccent),
                       underline: Container(),
-                      icon: const Icon(Icons.language, color: Colors.cyanAccent),
+                      icon:
+                          const Icon(Icons.language, color: Colors.cyanAccent),
                       onChanged: (String? newValue) {
                         setState(() {
                           selectedLanguage = newValue!;
@@ -128,11 +128,9 @@ class _AuthScreenState extends State<AuthScreen> {
                   TextButton(
                     onPressed: () => Navigator.pushReplacementNamed(
                         context, InfoScreen.routeName),
-                        
                     child: const Text(
                       'Misafir Girişi',
                       style: TextStyle(color: Colors.white70),
-                      
                     ),
                   ),
 

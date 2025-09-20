@@ -37,7 +37,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      await _auth.createUserWithEmailAndPassword(email: email, password: password);
+      await _auth.createUserWithEmailAndPassword(
+          email: email, password: password);
       Navigator.pushReplacementNamed(context, InfoScreen.routeName);
     } on FirebaseAuthException catch (e) {
       setState(() {
@@ -57,10 +58,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
               fit: BoxFit.cover,
-              repeat: true,
             ),
           ),
           SafeArea(
@@ -85,10 +85,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       decoration: const InputDecoration(
                         labelText: "E-posta",
                         labelStyle: TextStyle(color: Colors.cyanAccent),
-                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyanAccent)),
+                        enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.cyanAccent)),
                       ),
                       keyboardType: TextInputType.emailAddress,
-                      validator: (value) => (value == null || !value.contains('@')) ? 'Geçerli e-posta girin' : null,
+                      validator: (value) =>
+                          (value == null || !value.contains('@'))
+                              ? 'Geçerli e-posta girin'
+                              : null,
                       onSaved: (val) => email = val!.trim(),
                     ),
                     const SizedBox(height: 20),
@@ -97,10 +101,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       decoration: const InputDecoration(
                         labelText: "Şifre",
                         labelStyle: TextStyle(color: Colors.cyanAccent),
-                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyanAccent)),
+                        enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.cyanAccent)),
                       ),
                       obscureText: true,
-                      validator: (value) => (value == null || value.length < 6) ? 'En az 6 karakter olmalı' : null,
+                      validator: (value) => (value == null || value.length < 6)
+                          ? 'En az 6 karakter olmalı'
+                          : null,
                       onSaved: (val) => password = val!.trim(),
                     ),
                     const SizedBox(height: 20),
@@ -109,15 +116,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       decoration: const InputDecoration(
                         labelText: "Şifre Tekrar",
                         labelStyle: TextStyle(color: Colors.cyanAccent),
-                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.cyanAccent)),
+                        enabledBorder: UnderlineInputBorder(
+                            borderSide: BorderSide(color: Colors.cyanAccent)),
                       ),
                       obscureText: true,
-                      validator: (value) => (value == null || value.length < 6) ? 'En az 6 karakter olmalı' : null,
+                      validator: (value) => (value == null || value.length < 6)
+                          ? 'En az 6 karakter olmalı'
+                          : null,
                       onSaved: (val) => confirmPassword = val!.trim(),
                     ),
                     const SizedBox(height: 30),
                     if (_errorMessage != null)
-                      Text(_errorMessage!, style: const TextStyle(color: Colors.redAccent)),
+                      Text(_errorMessage!,
+                          style: const TextStyle(color: Colors.redAccent)),
                     if (_loading)
                       const CircularProgressIndicator(color: Colors.cyanAccent),
                     if (!_loading)
@@ -126,8 +137,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.cyanAccent,
                           foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 14),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
                         child: const Text("Kayıt Ol"),
                       ),

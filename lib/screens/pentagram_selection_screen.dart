@@ -35,7 +35,7 @@ class _PentagramSelectionScreenState extends State<PentagramSelectionScreen>
     super.initState();
     _loadRewardedAd();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-        AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
+      AdHelper.loadRewardedAd((_) {}, onAdFailed: (error) {});
 
       _startDealingCards();
     });
@@ -148,7 +148,10 @@ class _PentagramSelectionScreenState extends State<PentagramSelectionScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset('assets/animations/4.json', fit: BoxFit.cover),
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
           SafeArea(
             child: Column(

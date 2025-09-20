@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../models/tarot_card.dart';
 import '../services/tarot_service.dart';
 import 'spread_result_screen.dart';
-import 'ads/ad_helper.dart';                 // ← DOĞRU IMPORT
+import 'ads/ad_helper.dart'; // ← DOĞRU IMPORT
 import '../widgets/banner_ad_widget.dart';
 
 class SelectionScreen extends StatefulWidget {
@@ -30,7 +30,7 @@ class _SelectionScreenState extends State<SelectionScreen>
     super.initState();
 
     // Bu ekrana gelince reklam preload olsun (hazır değilse arkaplanda dener)
-    AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
+    AdHelper.loadRewardedAd((_) {}, onAdFailed: (error) {});
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startDealingCards();
@@ -68,10 +68,11 @@ class _SelectionScreenState extends State<SelectionScreen>
       // Hazır değilse kullanıcıya bildir ve yüklemeyi tetikle
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin.'),
+          content: Text(
+              'Reklam hazırlanıyor, lütfen birkaç saniye sonra tekrar deneyin.'),
         ),
       );
-      AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
+      AdHelper.loadRewardedAd((_) {}, onAdFailed: (error) {});
       return;
     }
 
@@ -84,9 +85,11 @@ class _SelectionScreenState extends State<SelectionScreen>
 
     if (!shown) {
       // Nadir bir yarış koşulu: yeniden preload et
-      AdHelper.loadRewardedAd((_) {}, onAdFailed: () {});
+      AdHelper.loadRewardedAd((_) {}, onAdFailed: (error) {});
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reklam şu an gösterilemedi, birazdan tekrar deneyin.')),
+        const SnackBar(
+            content:
+                Text('Reklam şu an gösterilemedi, birazdan tekrar deneyin.')),
       );
     }
   }
@@ -126,7 +129,10 @@ class _SelectionScreenState extends State<SelectionScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset('assets/animations/4.json', fit: BoxFit.cover),
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
+              fit: BoxFit.cover,
+            ),
           ),
           SafeArea(
             child: Column(
@@ -143,13 +149,15 @@ class _SelectionScreenState extends State<SelectionScreen>
                   child: _selectedIndices.isEmpty
                       ? const Center(
                           child: Text('Kart seçmek için dokunun...',
-                              style: TextStyle(color: Colors.white38, fontSize: 16)),
+                              style: TextStyle(
+                                  color: Colors.white38, fontSize: 16)),
                         )
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: _selectedIndices.map((index) {
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6.0),
                               child: CardWidget(
                                 card: deck[index],
                                 isSelected: true,
@@ -164,14 +172,17 @@ class _SelectionScreenState extends State<SelectionScreen>
                 Expanded(
                   child: GestureDetector(
                     onHorizontalDragUpdate: (details) {
-                      setState(() => _rotationOffset += details.delta.dx * 0.005);
+                      setState(
+                          () => _rotationOffset += details.delta.dx * 0.005);
                     },
                     child: Center(
                       child: Stack(
                         alignment: Alignment.center,
-                        children: List.generate(_visibleCardIndices.length, (visibleIndex) {
+                        children: List.generate(_visibleCardIndices.length,
+                            (visibleIndex) {
                           final index = _visibleCardIndices[visibleIndex];
-                          final angle = (2 * pi * index / deck.length) + _rotationOffset;
+                          final angle =
+                              (2 * pi * index / deck.length) + _rotationOffset;
                           final x = radius * cos(angle);
                           final y = radius * sin(angle);
 

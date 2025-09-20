@@ -64,7 +64,8 @@ class _CardResultScreenState extends State<CardResultScreen> {
       }
       RenderRepaintBoundary boundary = renderObject;
       ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Ekran görüntüsü alınamadı.')),
@@ -125,10 +126,9 @@ class _CardResultScreenState extends State<CardResultScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
               fit: BoxFit.cover,
-              repeat: true,
             ),
           ),
           Padding(
@@ -143,12 +143,16 @@ class _CardResultScreenState extends State<CardResultScreen> {
                     FutureBuilder<String>(
                       future: _commentFuture,
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
                           return const CircularProgressIndicator();
                         }
                         return Text(
-                          snapshot.hasData ? snapshot.data! : 'Yorum yüklenemedi.',
-                          style: const TextStyle(fontSize: 18, color: Colors.white),
+                          snapshot.hasData
+                              ? snapshot.data!
+                              : 'Yorum yüklenemedi.',
+                          style: const TextStyle(
+                              fontSize: 18, color: Colors.white),
                           textAlign: TextAlign.center,
                         );
                       },

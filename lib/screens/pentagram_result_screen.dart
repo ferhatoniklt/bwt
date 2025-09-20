@@ -70,7 +70,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
   }
 
   List<Widget> _buildDetailedSections(String comment) {
-    final regex = RegExp(r'(Ruh:|Su:|Ateş:|Hava:|Toprak:)', caseSensitive: false);
+    final regex =
+        RegExp(r'(Ruh:|Su:|Ateş:|Hava:|Toprak:)', caseSensitive: false);
     final splitIndices = <int>[];
     final matches = regex.allMatches(comment);
     for (final m in matches) {
@@ -80,7 +81,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
     if (splitIndices.length < 2) {
       return [
         Text(comment,
-            style: const TextStyle(color: Colors.white70, fontSize: 16, height: 1.4),
+            style: const TextStyle(
+                color: Colors.white70, fontSize: 16, height: 1.4),
             textAlign: TextAlign.justify)
       ];
     }
@@ -88,7 +90,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
     final sections = <String>[];
     for (int i = 0; i < splitIndices.length; i++) {
       final start = splitIndices[i];
-      final end = i + 1 < splitIndices.length ? splitIndices[i + 1] : comment.length;
+      final end =
+          i + 1 < splitIndices.length ? splitIndices[i + 1] : comment.length;
       sections.add(comment.substring(start, end).trim());
     }
 
@@ -97,7 +100,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 section,
-                style: const TextStyle(color: Colors.white70, fontSize: 16, height: 1.4),
+                style: const TextStyle(
+                    color: Colors.white70, fontSize: 16, height: 1.4),
                 textAlign: TextAlign.justify,
               ),
             ))
@@ -106,11 +110,12 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
 
   Future<Uint8List?> _capturePng() async {
     try {
-      RenderRepaintBoundary? boundary =
-          _repaintBoundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      RenderRepaintBoundary? boundary = _repaintBoundaryKey.currentContext
+          ?.findRenderObject() as RenderRepaintBoundary?;
       if (boundary == null) return null;
       ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
       return byteData?.buffer.asUint8List();
     } catch (e) {
       print("Ekran görüntüsü alınamadı: $e");
@@ -140,7 +145,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
     Uint8List? pngBytes = await _capturePng();
     if (pngBytes == null) return;
     final imagePath = await _writeImageToFile(pngBytes);
-    await Share.shareXFiles([XFile(imagePath)], text: 'Pentagram Açılımı Yorumu');
+    await Share.shareXFiles([XFile(imagePath)],
+        text: 'Pentagram Açılımı Yorumu');
   }
 
   void _showShareOptions() {
@@ -155,7 +161,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
             children: [
               ListTile(
                 leading: Icon(Icons.chat, color: Colors.greenAccent),
-                title: const Text('WhatsApp ile Metin Paylaş', style: TextStyle(color: Colors.white)),
+                title: const Text('WhatsApp ile Metin Paylaş',
+                    style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(context);
                   _shareText('WhatsApp');
@@ -163,15 +170,18 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.image, color: Colors.purpleAccent),
-                title: const Text('WhatsApp ile Görsel Paylaş', style: TextStyle(color: Colors.white)),
+                title: const Text('WhatsApp ile Görsel Paylaş',
+                    style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(context);
                   _shareImage('WhatsApp');
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: Colors.pinkAccent),
-                title: const Text('Instagram ile Görsel Paylaş', style: TextStyle(color: Colors.white)),
+                leading: const Icon(Icons.camera_alt_outlined,
+                    color: Colors.pinkAccent),
+                title: const Text('Instagram ile Görsel Paylaş',
+                    style: TextStyle(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(context);
                   _shareImage('Instagram');
@@ -179,7 +189,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
               ),
               ListTile(
                 leading: const Icon(Icons.close, color: Colors.white),
-                title: const Text('İptal', style: TextStyle(color: Colors.white70)),
+                title: const Text('İptal',
+                    style: TextStyle(color: Colors.white70)),
                 onTap: () => Navigator.pop(context),
               ),
             ],
@@ -198,7 +209,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
       return const Scaffold(
         backgroundColor: Colors.black,
         body: Center(
-            child: Text("5 kart seçilmedi", style: TextStyle(color: Colors.redAccent))),
+            child: Text("5 kart seçilmedi",
+                style: TextStyle(color: Colors.redAccent))),
       );
     }
 
@@ -214,10 +226,9 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
       body: Stack(
         children: [
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
               fit: BoxFit.cover,
-              repeat: true,
             ),
           ),
           RepaintBoundary(
@@ -225,7 +236,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
             child: FutureBuilder<String>(
               future: _commentFuture,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+                if (snapshot.connectionState == ConnectionState.done &&
+                    snapshot.hasData) {
                   _commentText = snapshot.data!;
                 }
 
@@ -233,7 +245,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
                   return SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
                     child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      constraints:
+                          BoxConstraints(minHeight: constraints.maxHeight),
                       child: IntrinsicHeight(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -245,7 +258,8 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
                                 children: [
                                   CustomPaint(
                                     size: Size.infinite,
-                                    painter: PentagramPainter(center: center, radius: radius),
+                                    painter: PentagramPainter(
+                                        center: center, radius: radius),
                                   ),
                                   AnimatedBuilder(
                                     animation: _controller,
@@ -253,8 +267,12 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
                                       return Stack(
                                         children: List.generate(5, (i) {
                                           final angle = 2 * pi * i / 5 - pi / 2;
-                                          final cardX = center.dx + radius * cos(angle) - 40;
-                                          final cardY = center.dy + radius * sin(angle) - 60;
+                                          final cardX = center.dx +
+                                              radius * cos(angle) -
+                                              40;
+                                          final cardY = center.dy +
+                                              radius * sin(angle) -
+                                              60;
 
                                           return Positioned(
                                             left: cardX,
@@ -265,28 +283,38 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
                                                   positions[i],
                                                   style: const TextStyle(
                                                       color: Colors.white,
-                                                      fontWeight: FontWeight.bold,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                       fontSize: 16),
                                                 ),
                                                 const SizedBox(height: 4),
                                                 Transform(
                                                   alignment: Alignment.center,
-                                                  transform: Matrix4.rotationY(_controller.value * 2 * pi),
+                                                  transform: Matrix4.rotationY(
+                                                      _controller.value *
+                                                          2 *
+                                                          pi),
                                                   child: Container(
                                                     width: 80,
                                                     height: 120,
                                                     decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(10),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              10),
                                                       boxShadow: [
                                                         BoxShadow(
-                                                          color: Colors.cyanAccent.withOpacity(0.6),
+                                                          color: Colors
+                                                              .cyanAccent
+                                                              .withOpacity(0.6),
                                                           blurRadius: 10,
                                                           spreadRadius: 2,
                                                         )
                                                       ],
                                                     ),
                                                     child: ClipRRect(
-                                                      borderRadius: BorderRadius.circular(10),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              10),
                                                       child: Image.asset(
                                                         spread[i].imagePath,
                                                         fit: BoxFit.cover,
@@ -305,22 +333,29 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
                               ),
                             ),
                             const SizedBox(height: 24),
-                            if (snapshot.connectionState == ConnectionState.done && _commentText != null)
+                            if (snapshot.connectionState ==
+                                    ConnectionState.done &&
+                                _commentText != null)
                               ElevatedButton.icon(
                                 onPressed: () => _speak(_commentText!),
-                                icon: const Icon(Icons.volume_up, color: Colors.black),
-                                label: const Text('Sesli Oku', style: TextStyle(color: Colors.black)),
+                                icon: const Icon(Icons.volume_up,
+                                    color: Colors.black),
+                                label: const Text('Sesli Oku',
+                                    style: TextStyle(color: Colors.black)),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.cyanAccent,
-                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 24),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
                                 ),
                               ),
                             const SizedBox(height: 16),
                             snapshot.connectionState == ConnectionState.waiting
                                 ? const Center(
                                     child: Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 48),
+                                      padding:
+                                          EdgeInsets.symmetric(vertical: 48),
                                       child: Text(
                                         "Yorum hazırlanıyor...",
                                         style: TextStyle(
@@ -332,26 +367,34 @@ class _PentagramResultScreenState extends State<PentagramResultScreen>
                                     ),
                                   )
                                 : Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: _commentText != null
                                         ? _buildDetailedSections(_commentText!)
                                         : [
                                             const Text(
                                               "Yorum alınamadı.",
-                                              style: TextStyle(color: Colors.white70),
+                                              style: TextStyle(
+                                                  color: Colors.white70),
                                             )
                                           ],
                                   ),
                             const SizedBox(height: 32),
-                            if (snapshot.connectionState == ConnectionState.done && _commentText != null)
+                            if (snapshot.connectionState ==
+                                    ConnectionState.done &&
+                                _commentText != null)
                               ElevatedButton.icon(
                                 onPressed: _showShareOptions,
-                                icon: const Icon(Icons.share, color: Colors.black),
-                                label: const Text('Paylaş', style: TextStyle(color: Colors.black)),
+                                icon: const Icon(Icons.share,
+                                    color: Colors.black),
+                                label: const Text('Paylaş',
+                                    style: TextStyle(color: Colors.black)),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.cyanAccent,
-                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 24),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
                                 ),
                               ),
                             const SizedBox(height: 32),
@@ -385,7 +428,8 @@ class PentagramPainter extends CustomPainter {
 
     final points = List.generate(5, (i) {
       final angle = 2 * pi * i / 5 - pi / 2;
-      return Offset(center.dx + radius * cos(angle), center.dy + radius * sin(angle));
+      return Offset(
+          center.dx + radius * cos(angle), center.dy + radius * sin(angle));
     });
 
     for (int i = 0; i < 5; i++) {

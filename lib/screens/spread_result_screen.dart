@@ -69,10 +69,11 @@ class _SpreadResultScreenState extends State<SpreadResultScreen> {
 
   Future<void> _shareScreenshotAndComment() async {
     try {
-      RenderRepaintBoundary boundary =
-          _screenKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      RenderRepaintBoundary boundary = _screenKey.currentContext!
+          .findRenderObject() as RenderRepaintBoundary;
       ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      ByteData? byteData =
+          await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData != null) {
         Uint8List pngBytes = byteData.buffer.asUint8List();
         final tempDir = await getTemporaryDirectory();
@@ -113,7 +114,8 @@ class _SpreadResultScreenState extends State<SpreadResultScreen> {
                 _shareScreenshotAndComment();
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Paylaşılacak yorum henüz hazır değil.')),
+                  const SnackBar(
+                      content: Text('Paylaşılacak yorum henüz hazır değil.')),
                 );
               }
             },
@@ -124,10 +126,9 @@ class _SpreadResultScreenState extends State<SpreadResultScreen> {
         children: [
           // Lottie animasyon arka plan olarak tam ekran
           Positioned.fill(
-            child: Lottie.asset(
-              'assets/animations/4.json',
+            child: Image.asset(
+              'assets/animations/bgs.jpg',
               fit: BoxFit.cover,
-              repeat: true,
             ),
           ),
 
@@ -174,7 +175,8 @@ class _SpreadResultScreenState extends State<SpreadResultScreen> {
                               ),
                               const SizedBox(height: 8),
                               Expanded(
-                                child: CardView(card: spread[i], isUpright: true),
+                                child:
+                                    CardView(card: spread[i], isUpright: true),
                               ),
                             ],
                           ),
@@ -242,12 +244,16 @@ class _SpreadResultScreenState extends State<SpreadResultScreen> {
                             onPressed: () {
                               if (_commentText != null) _speak(_commentText!);
                             },
-                            icon: const Icon(Icons.volume_up, color: Colors.black),
-                            label: const Text('Sesli Oku', style: TextStyle(color: Colors.black)),
+                            icon: const Icon(Icons.volume_up,
+                                color: Colors.black),
+                            label: const Text('Sesli Oku',
+                                style: TextStyle(color: Colors.black)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.cyanAccent,
-                              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 20),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -260,7 +266,8 @@ class _SpreadResultScreenState extends State<SpreadResultScreen> {
                             ),
                             child: Text(
                               _commentText!,
-                              style: const TextStyle(fontSize: 16, color: Colors.white),
+                              style: const TextStyle(
+                                  fontSize: 16, color: Colors.white),
                               textAlign: TextAlign.center,
                             ),
                           ),

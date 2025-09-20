@@ -1,31 +1,31 @@
-import 'package:bw_tarot/screens/ads/ad_helper.dart';
-import 'package:bw_tarot/login_screen.dart';
-import 'package:bw_tarot/register_screen.dart' as reg;
+// lib/main.dart
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
-import 'package:firebase_core/firebase_core.dart'; // Firebase Core'u ekle
-import 'screens/pentagram_selection_screen.dart';
-import 'screens/pentagram_result_screen.dart';
-import 'services/tarot_service.dart';
-import 'screens/auth_screen.dart'; // Ensure this file exports AuthScreen with a static routeName
-import 'screens/info_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-// Ensure AuthScreen is imported from the correct path and that it defines 'routeName' as a static member.
+import 'services/tarot_service.dart';
+import 'screens/auth_screen.dart';
+import 'screens/info_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/selection_screen.dart';
 import 'screens/card_result_screen.dart';
 import 'screens/spread_result_screen.dart';
+import 'screens/pentagram_selection_screen.dart';
+import 'screens/pentagram_result_screen.dart';
+import 'login_screen.dart';
+import 'register_screen.dart' as reg;
 
+import 'screens/ads/ad_helper.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
 
-  await Firebase.initializeApp(); // Firebase'i burada başlat!
-  await MobileAds.instance.initialize(); // << önemli
-  AdHelper.warmup();
+  await MobileAds.instance.initialize();
+  await Firebase.initializeApp();
+
+  // İlk istekleri biraz geciktir
+  AdHelper.warmup(delay: const Duration(seconds: 3));
+
   final tarotService = TarotService();
   await tarotService.init();
 
@@ -36,6 +36,7 @@ void main() async {
     ),
   );
 }
+
 
 class TarotApp extends StatelessWidget {
   const TarotApp({Key? key}) : super(key: key);
@@ -60,8 +61,7 @@ class TarotApp extends StatelessWidget {
         SelectionScreen.routeName: (_) => const SelectionScreen(),
         CardResultScreen.routeName: (_) => const CardResultScreen(),
         SpreadResultScreen.routeName: (_) => const SpreadResultScreen(),
-        PentagramSelectionScreen.routeName: (_) =>
-            const PentagramSelectionScreen(),
+        PentagramSelectionScreen.routeName: (_) => const PentagramSelectionScreen(),
         PentagramResultScreen.routeName: (_) => const PentagramResultScreen(),
       },
     );
